@@ -1,0 +1,54 @@
+<!-- Hero Banner -->
+<section class="hero-section">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <span class="hero-subtitle">Nova Coleção de Verão</span>
+    <h1 class="hero-title">A leveza e elegância do feito à mão</h1>
+    <p class="hero-description">Explore vestidos fluidos, crochês artesanais exclusivos e tops sofisticados desenhados para você brilhar.</p>
+    <a href="#produtos" class="btn-primary">Ver Produtos</a>
+  </div>
+</section>
+
+<!-- Main Products Section -->
+<section id="produtos" class="products-section">
+  <div class="container">
+    <div class="section-header">
+      <h2>Coleções em Destaque</h2>
+      <p>Peças selecionadas a dedo com qualidade premium e design atemporal</p>
+    </div>
+
+    <!-- Category Filter Tabs -->
+    <div class="category-tabs">
+      <%= link_to "Tudo", root_path(anchor: "produtos"), class: "tab-btn #{'active' unless params[:category].present?}" %>
+      <% @categories.each do |cat| %>
+        <%= link_to cat, root_path(category: cat, anchor: "produtos"), class: "tab-btn #{'active' if params[:category] == cat}" %>
+      <% end %>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="products-grid">
+      <% @products.each do |product| %>
+        <div class="product-card">
+          <%= link_to product_path(product) do %>
+            <div class="product-image-wrapper">
+              <img src="<%= product.image_url %>" alt="<%= product.name %>" class="product-image">
+              <div class="product-badge"><%= product.category %></div>
+            </div>
+          <% end %>
+          <div class="product-info">
+            <h3 class="product-title"><%= link_to product.name, product_path(product) %></h3>
+            <p class="product-price"><%= number_to_currency(product.price, unit: "R$ ", separator: ",", delimiter: ".") %></p>
+            <p class="product-desc-short"><%= truncate(product.description, length: 70) %></p>
+            
+            <%= button_to add_cart_path(product_id: product.id), method: :post, class: "btn-add-cart" do %>
+              <span>Adicionar ao Carrinho</span>
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="btn-icon">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</section>

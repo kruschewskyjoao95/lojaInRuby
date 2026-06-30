@@ -1,0 +1,267 @@
+<div class="container container-sm detail-section" data-controller="try-on size-calculator">
+  <%= link_to :back, class: "btn-back" do %>
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="back-icon">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+    </svg>
+    <span>Voltar para Coleção</span>
+  <% end %>
+
+  <div class="product-detail-grid">
+    <div class="detail-image-wrapper">
+      <img src="<%= @product.image_url %>" alt="<%= @product.name %>" class="detail-image">
+      <span class="detail-category-tag"><%= @product.category %></span>
+    </div>
+
+    <div class="detail-info">
+      <h1 class="detail-title"><%= @product.name %></h1>
+      <p class="detail-price"><%= number_to_currency(@product.price, unit: "R$ ", separator: ",", delimiter: ".") %></p>
+      
+      <hr class="divider">
+      
+      <div class="detail-description">
+        <h3>Sobre a Peça</h3>
+        <p><%= @product.description %></p>
+      </div>
+
+      <hr class="divider">
+
+      <%= form_with url: add_cart_path, method: :post, class: "add-to-cart-form" do |f| %>
+        <%= f.hidden_field :product_id, value: @product.id %>
+        
+        <div class="quantity-selector">
+          <label for="quantity">Quantidade:</label>
+          <div class="quantity-input-group">
+            <button type="button" class="qty-btn" onclick="decrementQty()">-</button>
+            <input type="number" name="quantity" id="quantity" value="1" min="1" class="qty-input">
+            <button type="button" class="qty-btn" onclick="incrementQty()">+</button>
+          </div>
+        </div>
+
+        <%= f.submit "Adicionar ao Carrinho", class: "btn-submit-cart" %>
+        
+        <button type="button" class="btn-try-on" data-action="click->try-on#open" data-product-key="<%= @product.name.parameterize %>">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="try-on-icon">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM18.75 10.5h.008v.008h-.008V10.5Z" />
+          </svg>
+          <span>Experimentar Roupa (Webcam)</span>
+        </button>
+
+        <button type="button" class="btn-size-calc-trigger" data-action="click->size-calculator#open">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ruler-icon">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m0 0l6.75-6.75M12 19.5l-6.75-6.75" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 9h6M9 12h6M9 15h6M9 6h6" />
+          </svg>
+          <span>Descobrir Meu Tamanho Ideal</span>
+        </button>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Try-on Modal Overlay -->
+  <div data-try-on-target="modal" class="try-on-modal-overlay hidden">
+    <div class="try-on-modal-container">
+      
+      <!-- Close Button -->
+      <button type="button" class="btn-close-modal" data-action="click->try-on#close">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="close-icon">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <!-- Left Panel: Webcam Stream -->
+      <div class="try-on-camera-viewport">
+        <!-- Hidden video element -->
+        <video data-try-on-target="video" playsinline></video>
+        
+        <!-- Canvas for rendering webcam + clothing -->
+        <canvas data-try-on-target="canvas"></canvas>
+
+        <!-- Loading spinner overlay -->
+        <div data-try-on-target="spinner" class="try-on-loading-overlay">
+          <div class="spinner"></div>
+          <h4 class="loading-label">Acessando câmera...</h4>
+          <p>Aguarde um instante</p>
+        </div>
+
+        <!-- Error display -->
+        <div data-try-on-target="errorMsg" class="try-on-error-overlay hidden">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="error-icon">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+          </svg>
+          <p>Erro ao acessar a câmera ou inicializar o modelo.</p>
+        </div>
+      </div>
+
+      <!-- Right Panel: Sidebar Control Panel -->
+      <div class="try-on-sidebar">
+        <h3>Provador Virtual</h3>
+        <p class="sidebar-subtitle">Espelho Interativo</p>
+
+        <!-- Product Selector Dropdown -->
+        <div class="try-on-product-selector">
+          <label for="try-on-product">Visualizar Peça</label>
+          <select id="try-on-product" data-try-on-target="productSelect" data-action="change->try-on#onProductChange" class="selector-control">
+            <% Product.where(active: true).each do |p| %>
+              <option value="<%= p.name.parameterize %>" <%= 'selected' if p.id == @product.id %>>
+                <%= p.name %>
+              </option>
+            <% end %>
+          </select>
+        </div>
+
+        <!-- Adjustments Sliders Panel -->
+        <div class="adjustments-panel">
+          <h4>Ajuste de Caimento</h4>
+
+          <!-- Scale / Tamanho -->
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>Tamanho (Escala)</span>
+              <span data-try-on-target="scaleVal" class="slider-value">100%</span>
+            </div>
+            <input type="range" data-try-on-target="scaleSlider" data-action="input->try-on#updateSliderValues" min="0.6" max="1.5" step="0.02" value="1.0">
+          </div>
+
+          <!-- Y Offset / Altura -->
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>Altura (Subir/Descer)</span>
+              <span data-try-on-target="yOffsetVal" class="slider-value">0%</span>
+            </div>
+            <input type="range" data-try-on-target="yOffsetSlider" data-action="input->try-on#updateSliderValues" min="-0.15" max="0.15" step="0.01" value="0.0">
+          </div>
+
+          <!-- X Offset / Centralização -->
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>Ajuste Lateral</span>
+              <span data-try-on-target="xOffsetVal" class="slider-value">0%</span>
+            </div>
+            <input type="range" data-try-on-target="xOffsetSlider" data-action="input->try-on#updateSliderValues" min="-0.1" max="0.1" step="0.01" value="0.0">
+          </div>
+
+          <!-- Width Stretch / Largura -->
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>Largura da Peça</span>
+              <span data-try-on-target="widthVal" class="slider-value">100%</span>
+            </div>
+            <input type="range" data-try-on-target="widthSlider" data-action="input->try-on#updateSliderValues" min="0.7" max="1.4" step="0.02" value="1.0">
+          </div>
+
+          <!-- Height Stretch / Comprimento -->
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>Comprimento</span>
+              <span data-try-on-target="heightVal" class="slider-value">100%</span>
+            </div>
+            <input type="range" data-try-on-target="heightSlider" data-action="input->try-on#updateSliderValues" min="0.7" max="1.4" step="0.02" value="1.0">
+          </div>
+
+          <!-- Fine Rotation / Rotação -->
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>Girar Ângulo</span>
+              <span data-try-on-target="rotationVal" class="slider-value">0°</span>
+            </div>
+            <input type="range" data-try-on-target="rotationSlider" data-action="input->try-on#updateSliderValues" min="-30" max="30" step="1" value="0">
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="try-on-actions">
+          <button type="button" class="btn-snapshot" data-action="click->try-on#takeSnapshot">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="action-icon">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM18.75 10.5h.008v.008h-.008V10.5Z" />
+            </svg>
+            Tirar Foto
+          </button>
+          
+          <button type="button" class="btn-reset" data-action="click->try-on#resetSliders" title="Restaurar Caimento Padrão">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="action-icon">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Size Calculator Modal Overlay -->
+  <div data-size-calculator-target="modal" class="calc-modal-overlay hidden">
+    <div class="calc-modal-container">
+      <!-- Close button -->
+      <button type="button" class="btn-close-modal" data-action="click->size-calculator#close">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="close-icon">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="calc-modal-header">
+        <h3>Qual é o meu tamanho ideal?</h3>
+        <p>Insira suas medidas para calcular o tamanho mais adequado para esta peça</p>
+      </div>
+
+      <div class="calc-modal-body">
+        <form data-action="submit->size-calculator#calculate">
+          <div class="calc-form-grid">
+            <div class="form-group">
+              <label for="calc-height">Altura (cm)</label>
+              <input type="number" id="calc-height" data-size-calculator-target="heightInput" class="form-control" placeholder="Ex: 165" min="100" max="230" required>
+            </div>
+            <div class="form-group">
+              <label for="calc-weight">Peso (kg)</label>
+              <input type="number" id="calc-weight" data-size-calculator-target="weightInput" class="form-control" placeholder="Ex: 62" min="30" max="200" required>
+            </div>
+          </div>
+
+          <div class="calc-form-grid">
+            <div class="form-group">
+              <label for="calc-age">Idade (anos)</label>
+              <input type="number" id="calc-age" data-size-calculator-target="ageInput" class="form-control" placeholder="Ex: 28" min="10" max="100" required>
+            </div>
+            <div class="form-group">
+              <label for="calc-preference">Caimento Desejado</label>
+              <select id="calc-preference" data-size-calculator-target="fitPreference" class="form-control">
+                <option value="normal" selected>Padrão (Confortável)</option>
+                <option value="justo">Justo (Mais modelado)</option>
+                <option value="folgado">Folgado (Mais soltinho)</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-calc-submit">Calcular Meu Tamanho</button>
+        </form>
+
+        <!-- Result Card -->
+        <div data-size-calculator-target="resultCard" class="calc-result-card hidden">
+          <div class="result-header">Tamanho Recomendado</div>
+          <div class="recommended-badge-wrapper">
+            <div data-size-calculator-target="recommendedSize" class="recommended-size-badge">-</div>
+            <span data-size-calculator-target="accuracyText" class="accuracy-label">-% de precisão</span>
+          </div>
+          <p data-size-calculator-target="detailsText" class="result-details">
+            Calculando caimento ideal...
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function incrementQty() {
+    var input = document.getElementById('quantity');
+    input.value = parseInt(input.value) + 1;
+  }
+  function decrementQty() {
+    var input = document.getElementById('quantity');
+    var val = parseInt(input.value);
+    if (val > 1) {
+      input.value = val - 1;
+    }
+  }
+</script>
+

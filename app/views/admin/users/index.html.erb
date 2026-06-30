@@ -1,0 +1,87 @@
+<div class="container admin-container">
+  <div class="admin-header-row">
+    <div>
+      <h1 class="admin-title">Painel de Controle</h1>
+      <p class="admin-subtitle">Gerencie quem tem autorização para alterar o site</p>
+    </div>
+    <div style="display: flex; gap: 12px; align-items: center;">
+      <span style="font-size: 14px; color: var(--color-text-muted);">Logado como: <strong><%= current_user.email %></strong></span>
+      <%= button_to "Sair do Painel", logout_path, method: :delete, class: "btn-admin-action btn-delete-row", style: "padding: 10px 16px;" %>
+    </div>
+  </div>
+
+  <!-- Admin Sub-navigation tabs -->
+  <div class="category-tabs" style="margin-top: 30px; margin-bottom: 30px; justify-content: flex-start;">
+    <%= link_to "Gerenciar Roupas", admin_products_path, class: "tab-btn" %>
+    <%= link_to "Gerenciar Acessos (Contas)", admin_users_path, class: "tab-btn active" %>
+  </div>
+
+  <div class="product-detail-grid" style="grid-template-columns: 1.2fr 1fr; gap: 36px; padding: 30px;">
+    <!-- Left panel: Authorized users list -->
+    <div>
+      <h3 style="font-family: var(--font-serif); margin-bottom: 20px; color: var(--color-primary);">Pessoas Autorizadas</h3>
+      
+      <div class="admin-table-wrapper" style="margin-top: 0;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>E-mail</th>
+              <th>Papel</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @users.each do |user| %>
+              <tr>
+                <td class="font-semibold"><%= user.email %></td>
+                <td><span class="badge-status badge-active">Administrador</span></td>
+                <td>
+                  <% if user == current_user %>
+                    <span style="font-size: 13px; color: var(--color-text-muted); font-style: italic;">Você</span>
+                  <% else %>
+                    <%= button_to "Revogar Acesso", admin_user_path(user), method: :delete, data: { confirm: "Tem certeza que deseja remover o acesso de #{user.email}?" }, class: "btn-admin-action btn-delete-row" %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Right panel: Create new admin form -->
+    <div class="checkout-summary-card" style="padding: 24px;">
+      <h3 style="font-family: var(--font-serif); margin-bottom: 6px; color: var(--color-primary);">Liberar Acesso</h3>
+      <p style="font-size: 13px; color: var(--color-text-muted); margin-bottom: 20px;">Cadastre o e-mail de um parceiro para permitir login no painel</p>
+
+      <%= form_with(model: [:admin, @new_user], local: true) do |f| %>
+        <% if @new_user.errors.any? %>
+          <div class="flash-message alert" style="margin: 0 0 20px 0; padding: 10px 16px; font-size: 13px;">
+            <ul>
+              <% @new_user.errors.full_messages.each do |msg| %>
+                <li><%= msg %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <div class="form-group">
+          <%= f.label :email, "E-mail do Novo Admin" %>
+          <%= f.email_field :email, class: "form-control", placeholder: "parceiro@amoraboutique.com.br", required: true %>
+        </div>
+
+        <div class="form-group" style="margin-top: 14px;">
+          <%= f.label :password, "Senha Provisória" %>
+          <%= f.password_field :password, class: "form-control", placeholder: "Mínimo 6 caracteres", required: true %>
+        </div>
+
+        <div class="form-group" style="margin-top: 14px; margin-bottom: 20px;">
+          <%= f.label :password_confirmation, "Confirmar Senha" %>
+          <%= f.password_field :password_confirmation, class: "form-control", placeholder: "Repita a senha", required: true %>
+        </div>
+
+        <%= f.submit "Liberar Acesso", class: "btn-submit-cart", style: "width: 100%;" %>
+      <% end %>
+    </div>
+  </div>
+</div>

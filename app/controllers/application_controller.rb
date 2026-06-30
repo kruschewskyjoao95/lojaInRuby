@@ -1,0 +1,24 @@
+class ApplicationController < ActionController::Base
+  # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and :has.
+  allow_browser versions: :modern
+
+  # Changes to the importmap will invalidate the etag for HTML responses
+  stale_when_importmap_changes
+
+  helper_method :cart_count, :current_user
+
+  def cart_count
+    session[:cart] ||= {}
+    session[:cart].values.sum
+  end
+
+  def current_user
+    @current_user ||= User.find_by(id: session[:user_id]) if session[:user_id]
+  end
+
+  def require_admin
+    unless current_user&.role == "admin"
+      redirect_to login_path, alert: "Você precisa fazer login para acessar esta área administrativa."
+    end
+  end
+end

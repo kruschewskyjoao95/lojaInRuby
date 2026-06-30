@@ -1,0 +1,49 @@
+<%= form_with(model: [:admin, product], class: "admin-form") do |f| %>
+  <% if product.errors.any? %>
+    <div class="flash-message alert">
+      <h4>Não foi possível salvar o produto:</h4>
+      <ul>
+        <% product.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form-group">
+    <%= f.label :name, "Nome da Peça" %>
+    <%= f.text_field :name, class: "form-control", placeholder: "Ex: Vestido Midi Flora", required: true %>
+  </div>
+
+  <div class="calc-form-grid">
+    <div class="form-group">
+      <%= f.label :category, "Categoria" %>
+      <%= f.select :category, ["Vestidos", "Crochê", "Tops", "Novidades"], {}, class: "form-control" %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :price, "Preço (R$)" %>
+      <%= f.number_field :price, step: "0.01", class: "form-control", placeholder: "Ex: 199.90", required: true %>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <%= f.label :image_url, "Link da Imagem (URL)" %>
+    <%= f.text_field :image_url, class: "form-control", placeholder: "Ex: https://images.unsplash.com/...", required: true %>
+  </div>
+
+  <div class="form-group">
+    <%= f.label :description, "Descrição da Peça" %>
+    <%= f.text_area :description, rows: 4, class: "form-control", placeholder: "Descreva detalhes do tecido, caimento e tamanho...", required: true %>
+  </div>
+
+  <div class="form-group checkbox-group">
+    <%= f.check_box :active %>
+    <%= f.label :active, "Disponível em Estoque (Ativo no site)" %>
+  </div>
+
+  <div class="admin-form-actions">
+    <%= f.submit product.new_record? ? "Adicionar Peça" : "Salvar Alterações", class: "btn-submit-cart" %>
+    <%= link_to "Cancelar", admin_products_path, class: "btn-back" %>
+  </div>
+<% end %>

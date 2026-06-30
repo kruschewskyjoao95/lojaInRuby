@@ -1,0 +1,61 @@
+<div class="container admin-container">
+  <div class="admin-header-row">
+    <div>
+      <h1 class="admin-title">Painel de Controle</h1>
+      <p class="admin-subtitle">Gerencie o catálogo de roupas e o estoque</p>
+    </div>
+    <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+      <span style="font-size: 14px; color: var(--color-text-muted);">Logado como: <strong><%= current_user.email %></strong></span>
+      <%= link_to "+ Adicionar Nova Peça", new_admin_product_path, class: "btn-primary", style: "padding: 10px 18px;" %>
+      <%= button_to "Sair", logout_path, method: :delete, class: "btn-admin-action btn-delete-row", style: "padding: 10px 16px;" %>
+    </div>
+  </div>
+
+  <!-- Admin Sub-navigation tabs -->
+  <div class="category-tabs" style="margin-top: 30px; margin-bottom: 30px; justify-content: flex-start;">
+    <%= link_to "Gerenciar Roupas", admin_products_path, class: "tab-btn active" %>
+    <%= link_to "Gerenciar Acessos (Contas)", admin_users_path, class: "tab-btn" %>
+  </div>
+
+  <hr class="divider">
+
+  <div class="admin-table-wrapper">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Imagem</th>
+          <th>Nome</th>
+          <th>Categoria</th>
+          <th>Preço</th>
+          <th>Status de Estoque</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @products.each do |product| %>
+          <tr>
+            <td>
+              <img src="<%= product.image_url %>" alt="<%= product.name %>" class="admin-table-img">
+            </td>
+            <td class="font-semibold"><%= product.name %></td>
+            <td><%= product.category %></td>
+            <td><%= number_to_currency(product.price, unit: "R$ ", separator: ",", delimiter: ".") %></td>
+            <td>
+              <% if product.active %>
+                <span class="badge-status badge-active">Ativo (Em Estoque)</span>
+              <% else %>
+                <span class="badge-status badge-inactive">Inativo (Sem Estoque)</span>
+              <% end %>
+            </td>
+            <td>
+              <div class="admin-actions-cell">
+                <%= link_to "Editar", edit_admin_product_path(product), class: "btn-admin-action btn-edit" %>
+                <%= button_to "Excluir", admin_product_path(product), method: :delete, data: { confirm: "Tem certeza que deseja remover esta peça definitivamente?" }, class: "btn-admin-action btn-delete-row" %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

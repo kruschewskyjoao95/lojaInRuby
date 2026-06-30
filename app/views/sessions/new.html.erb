@@ -1,0 +1,22 @@
+<div class="container container-sm detail-section" style="max-width: 420px; margin: 40px auto;">
+  <div class="checkout-summary-card" style="padding: 40px; border-radius: 20px;">
+    <div style="text-align: center; margin-bottom: 30px;">
+      <h2 style="font-family: var(--font-serif); font-size: 28px; margin-bottom: 8px; color: var(--color-primary);">Entrar no Painel</h2>
+      <p style="font-size: 14px; color: var(--color-text-muted);">Área Restrita da Amora Boutique</p>
+    </div>
+
+    <%= form_with url: login_path, method: :post, local: true do |f| %>
+      <div class="form-group">
+        <%= f.label :email, "E-mail" %>
+        <%= f.email_field :email, class: "form-control", placeholder: "seu-email@amoraboutique.com.br", required: true, autofocus: true %>
+      </div>
+
+      <div class="form-group" style="margin-top: 20px; margin-bottom: 24px;">
+        <%= f.label :password, "Senha" %>
+        <%= f.password_field :password, class: "form-control", placeholder: "••••••••", required: true %>
+      </div>
+
+      <%= f.submit "Entrar", class: "btn-submit-cart", style: "width: 100%;" %>
+    <% end %>
+  </div>
+</div>
